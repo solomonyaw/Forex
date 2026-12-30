@@ -1,0 +1,6 @@
+{
+  "name": "Trade Forex with Solomon",
+  "description": "Luxury gold trading (XAUUSDm) forex service website featuring transparent 70/30 profit sharing, disciplined risk management, beginner education, and direct WhatsApp consultation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
