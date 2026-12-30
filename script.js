@@ -131,9 +131,24 @@
     });
   };
 
+  const equitySegments = Array.from(document.querySelectorAll('.equity-bar-segment'));
+  const equityBars = Array.from(document.querySelectorAll('.eq-col-bar'));
+
+  const animateEquityViz = () => {
+    equitySegments.forEach((seg) => {
+      const target = Number(seg.dataset.targetWidth || 0);
+      seg.style.width = `${target}%`;
+    });
+    equityBars.forEach((bar) => {
+      const target = Number(bar.dataset.targetHeight || 0);
+      bar.style.height = `${target}%`;
+    });
+  };
+
   if (REDUCED_MOTION || !('IntersectionObserver' in window)) {
     revealEls.forEach((el) => el.classList.add('is-visible'));
     animateDonuts();
+    animateEquityViz();
   } else {
     const revealObserver = new IntersectionObserver(
       (entries, observer) => {
@@ -142,6 +157,9 @@
             entry.target.classList.add('is-visible');
             if (entry.target.classList.contains('investment-panel')) {
               animateDonuts();
+            }
+            if (entry.target.classList.contains('perf-viz-card')) {
+              animateEquityViz();
             }
             observer.unobserve(entry.target);
           }
@@ -326,6 +344,74 @@
         }, 2000);
       } catch {
         copyMessageBtn.textContent = 'Select link above';
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     9. Accessible Full-Size Image Lightbox Modal
+     ------------------------------------------------------------------------ */
+  const lightbox = document.getElementById('imageLightbox');
+  const lightboxImage = document.getElementById('lightboxImage');
+  const lightboxTitle = document.getElementById('lightboxTitle');
+  const lightboxCaption = document.getElementById('lightboxCaption');
+  const lightboxDownload = document.getElementById('lightboxDownload');
+  const lightboxCloseBtn = document.getElementById('lightboxClose');
+  const lightboxTriggers = Array.from(document.querySelectorAll('.lightbox-trigger'));
+
+  let lastFocusedTrigger = null;
+
+  const openLightbox = (trigger) => {
+    if (!lightbox || !lightboxImage) return;
+    const src = trigger.dataset.lightboxSrc || '';
+    const title = trigger.dataset.lightboxTitle || 'Image Preview';
+    const caption = trigger.dataset.lightboxCaption || '';
+    const downloadName = trigger.dataset.lightboxDownload || 'image.png';
+
+    lastFocusedTrigger = trigger;
+    lightboxImage.src = src;
+    lightboxImage.alt = title;
+    if (lightboxTitle) lightboxTitle.textContent = title;
+    if (lightboxCaption) lightboxCaption.textContent = caption;
+    if (lightboxDownload) {
+      lightboxDownload.href = src;
+      lightboxDownload.setAttribute('download', downloadName);
+    }
+
+    lightbox.hidden = false;
+    document.body.classList.add('lightbox-open');
+    if (lightboxCloseBtn) lightboxCloseBtn.focus();
+  };
+
+  const closeLightbox = () => {
+    if (!lightbox) return;
+    lightbox.hidden = true;
+    document.body.classList.remove('lightbox-open');
+    if (lightboxImage) {
+      lightboxImage.src = '';
+    }
+    if (lastFocusedTrigger) {
+      lastFocusedTrigger.focus();
+      lastFocusedTrigger = null;
+    }
+  };
+
+  if (lightbox) {
+    lightboxTriggers.forEach((trigger) => {
+      trigger.addEventListener('click', () => openLightbox(trigger));
+    });
+
+    if (lightboxCloseBtn) {
+      lightboxCloseBtn.addEventListener('click', closeLightbox);
+    }
+
+    lightbox.querySelectorAll('[data-lightbox-close="true"]').forEach((el) => {
+      el.addEventListener('click', closeLightbox);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !lightbox.hidden) {
+        closeLightbox();
       }
     });
   }
